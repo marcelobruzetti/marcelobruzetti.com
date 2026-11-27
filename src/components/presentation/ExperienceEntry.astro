@@ -27,7 +27,21 @@ const formatDate = (date: string) => {
 	</div>
 	<div class="experience-content">
 		<header>
-			<p class="eyebrow">{entry.company}</p>
+			<p class="eyebrow">
+				{entry.companyUrl ? (
+					<a
+						class="experience-company-link"
+						href={entry.companyUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label={`${entry.company} website (opens in a new tab)`}
+					>
+						{entry.company} <span aria-hidden="true">↗</span>
+					</a>
+				) : (
+					entry.company
+				)}
+			</p>
 			<h2>{entry.role}</h2>
 			<p class="experience-context">{entry.context}</p>
 		</header>

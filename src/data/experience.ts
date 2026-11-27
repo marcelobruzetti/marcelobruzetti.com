@@ -1,5 +1,8 @@
+import { site } from './site';
+
 export type ExperienceEntry = {
 	company: string;
+	companyUrl?: string;
 	role: string;
 	startDate: string;
 	endDate?: string;
@@ -11,6 +14,7 @@ export type ExperienceEntry = {
 export const experience: ExperienceEntry[] = [
 	{
 		company: 'Stacktone Tech Solutions',
+		companyUrl: site.consultancy.url,
 		role: 'Software Consultant & Founder',
 		startDate: '2021-11',
 		context:

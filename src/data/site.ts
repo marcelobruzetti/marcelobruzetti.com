@@ -5,6 +5,10 @@ export const site = {
 		'Personal website of Marcelo Bruzetti, a Senior Software Engineer focused on backend systems, software architecture, and technical writing.',
 	url: 'https://marcelobruzetti.com',
 	locale: 'en_US',
+	consultancy: {
+		name: 'Stacktone',
+		url: 'https://stacktone.com',
+	},
 	contact: {
 		email: 'mbruzetti@gmail.com',
 	},
