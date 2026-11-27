@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 
 @theme {
+	/* System UI font on purpose: San Francisco on Apple devices, Segoe UI on Windows, Roboto on Android. */
 	--font-sans:
-		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	--font-mono:
 		ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 }
@@ -894,4 +895,22 @@ a:focus-visible {
 	.experiments-list {
 		grid-template-columns: 1fr;
 	}
+}
+
+.experiment-row .project-link {
+	display: inline-block;
+	margin-top: 0.85rem;
+}
+
+.empty-state {
+	max-width: 46rem;
+	padding-top: clamp(1.75rem, 3.5vw, 2.5rem);
+	border-top: 1px solid var(--color-border);
+}
+
+.empty-state p {
+	margin: 0 0 1.25rem;
+	color: var(--color-text-muted);
+	font-size: 1rem;
+	line-height: 1.7;
 }

@@ -1,16 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import ProjectRow from '../../components/presentation/ProjectRow.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublicProjects, padIndex } from '../../utils/content';
 
-const entries = await getCollection('projects', ({ data }) => !data.draft);
-
-const sortEntries = (a: (typeof entries)[number], b: (typeof entries)[number]) =>
-	(a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER) ||
-	a.id.localeCompare(b.id);
-
-const projects = entries.filter((entry) => entry.data.kind === 'project').sort(sortEntries);
-const experiments = entries.filter((entry) => entry.data.kind === 'experiment').sort(sortEntries);
+const { projects, experiments } = await getPublicProjects();
 ---
 
 <BaseLayout title="Projects" description="Engineering projects by Marcelo Bruzetti.">
@@ -28,22 +21,7 @@ const experiments = entries.filter((entry) => entry.data.kind === 'experiment').
 				<h2 id="engineering-projects-title" class="eyebrow project-archive-heading">01 / Engineering Projects</h2>
 				<div class="editorial-list">
 					{
-						projects.map((project, index) => {
-							const href = project.data.hasDetailPage ? `/projects/${project.id}` : undefined;
-
-							return (
-								<ProjectRow
-									number={String(index + 1).padStart(2, '0')}
-									name={project.data.title}
-									type={project.data.category ?? ''}
-									status={project.data.status}
-									description={project.data.description}
-									technologies={project.data.technologies}
-									featured={project.data.featured}
-									href={href}
-								/>
-							);
-						})
+						projects.map((project, index) => <ProjectRow number={padIndex(index)} project={project} />)
 					}
 				</div>
 		</div>
@@ -54,21 +32,7 @@ const experiments = entries.filter((entry) => entry.data.kind === 'experiment').
 				<h2 id="experiments-title" class="eyebrow project-archive-heading">02 / Experiments</h2>
 				<div class="editorial-list">
 					{
-						experiments.map((experiment, index) => {
-							const href = experiment.data.hasDetailPage ? `/projects/${experiment.id}` : undefined;
-
-							return (
-								<ProjectRow
-									number={String(index + 1).padStart(2, '0')}
-									name={experiment.data.title}
-									type={experiment.data.category ?? ''}
-									status={experiment.data.status}
-									description={experiment.data.description}
-									technologies={experiment.data.technologies}
-									href={href}
-								/>
-							);
-						})
+						experiments.map((experiment, index) => <ProjectRow number={padIndex(index)} project={experiment} />)
 					}
 				</div>
 		</div>

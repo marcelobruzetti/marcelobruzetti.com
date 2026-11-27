@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getVisibleNotes } from '../utils/content';
+
+const hasNotes = (await getVisibleNotes()).length > 0;
 ---
 
 <BaseLayout title="About" description="About Marcelo Bruzetti, a Senior Software Engineer.">
@@ -35,13 +38,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 					<p>I continue to deliberately expand the tools and ideas I work with.</p>
 					<p>I'm currently using Python in data-ingestion and crawling projects, exploring Go for backend and systems-oriented development, and deepening my study of system design and distributed systems.</p>
 					<p>AI-assisted development has also become part of my day-to-day engineering workflow. I use coding agents to support implementation, refactoring, testing, debugging, code review, and exploration while keeping architecture, validation, and engineering decisions under human review.</p>
-					<p>Engineering Notes on this site are where I document some of what I'm studying and thinking about. Projects are where those ideas become working software.</p>
+					{
+						hasNotes ? (
+							<p>Engineering Notes on this site are where I document some of what I'm studying and thinking about. Projects are where those ideas become working software.</p>
+						) : (
+							<p>Projects on this site are where those ideas become working software.</p>
+						)
+					}
 				</section>
 			</div>
 
 			<nav class="about-links" aria-label="Explore Marcelo's work">
 				<a class="text-link" href="/projects">View projects <span aria-hidden="true">→</span></a>
-				<a class="text-link" href="/notes">Read engineering notes <span aria-hidden="true">→</span></a>
+				{hasNotes && <a class="text-link" href="/notes">Read engineering notes <span aria-hidden="true">→</span></a>}
 			</nav>
 		</div>
 	</section>

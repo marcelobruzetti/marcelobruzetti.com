@@ -3,42 +3,35 @@ import NoteRow from '../components/presentation/NoteRow.astro';
 import ProjectRow from '../components/presentation/ProjectRow.astro';
 import SectionHeading from '../components/presentation/SectionHeading.astro';
 import SocialIcon from '../components/ui/SocialIcon.astro';
-import { getCollection } from 'astro:content';
 import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+	formatMonthYear,
+	getPublicProjects,
+	getPublishedNotes,
+	getReadingTime,
+	padIndex,
+} from '../utils/content';
 
-const publicProjects = await getCollection('projects', ({ data }) => !data.draft);
-const sortProjects = (a: (typeof publicProjects)[number], b: (typeof publicProjects)[number]) =>
-	(a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER) ||
-	a.id.localeCompare(b.id);
-const projects = publicProjects.filter(({ data }) => data.kind === 'project').sort(sortProjects);
-const experiments = publicProjects.filter(({ data }) => data.kind === 'experiment').sort(sortProjects);
-const notes = (await getCollection('notes', ({ data }) => !data.draft))
-	.sort(
-		(a, b) =>
-			Number(b.data.featured) - Number(a.data.featured) ||
-			b.data.publishDate.valueOf() - a.data.publishDate.valueOf() ||
-			a.id.localeCompare(b.id),
-	)
+const { projects, experiments } = await getPublicProjects();
+const notes = (await getPublishedNotes())
+	.sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
 	.slice(0, 3);
-const formatDate = (date: Date) =>
-	new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
 const homepageSections = [
 	'selected-work',
 	...(notes.length > 0 ? ['engineering-notes'] : []),
 	'experiments',
 	'contact',
 ];
-const sectionIndex = (section: string) =>
-	String(homepageSections.indexOf(section) + 1).padStart(2, '0');
+const sectionIndex = (section: string) => padIndex(homepageSections.indexOf(section));
 ---
 
 <BaseLayout>
 	<section>
 		<div class="page-container">
 		<section class="hero" aria-labelledby="page-title">
-			<h1 id="page-title">Marcelo Bruzetti</h1>
-			<p class="hero-role">Senior Software Engineer</p>
+			<h1 id="page-title">{site.name}</h1>
+			<p class="hero-role">{site.role}</p>
 			<p class="hero-summary">
 				Building backend systems, distributed architectures, and data-intensive applications.
 			</p>
@@ -87,22 +80,7 @@ const sectionIndex = (section: string) =>
 			<SectionHeading id="selected-work-title" index={sectionIndex('selected-work')} title="Selected Work" />
 			<div class="editorial-list">
 				{
-					projects.map((project, index) => {
-						const href = project.data.hasDetailPage ? `/projects/${project.id}` : undefined;
-
-						return (
-							<ProjectRow
-								number={String(index + 1).padStart(2, '0')}
-								name={project.data.title}
-								type={project.data.category ?? ''}
-								status={project.data.status}
-								description={project.data.description}
-								technologies={project.data.technologies}
-								featured={project.data.featured}
-								href={href}
-							/>
-						);
-					})
+					projects.map((project, index) => <ProjectRow number={padIndex(index)} project={project} />)
 				}
 			</div>
 		</div>
@@ -118,7 +96,8 @@ const sectionIndex = (section: string) =>
 							<NoteRow
 								title={note.data.title}
 								category={note.data.category}
-								date={formatDate(note.data.publishDate)}
+								date={formatMonthYear(note.data.publishDate)}
+								readingTime={getReadingTime(note)}
 								description={note.data.description}
 								href={`/notes/${note.id}`}
 							/>
@@ -136,9 +115,26 @@ const sectionIndex = (section: string) =>
 				{
 					experiments.map((experiment, index) => (
 						<article class="experiment-row">
-							<p class="metadata">Experiment / {String(index + 1).padStart(2, '0')}</p>
-							<h3>{experiment.data.title}</h3>
+							<p class="metadata">Experiment / {padIndex(index)}</p>
+							<h3>
+								{experiment.data.hasDetailPage ? (
+									<a class="project-title-link" href={`/projects/${experiment.id}`}>{experiment.data.title}</a>
+								) : (
+									experiment.data.title
+								)}
+							</h3>
 							<p>{experiment.data.description}</p>
+							{!experiment.data.hasDetailPage && experiment.data.repositoryUrl && (
+								<a
+									class="project-link"
+									href={experiment.data.repositoryUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={`Repository: ${experiment.data.title} (opens in a new tab)`}
+								>
+									Repository <span aria-hidden="true">↗</span>
+								</a>
+							)}
 						</article>
 					))
 				}

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatFullDate, getReadingTime } from '../../utils/content';
 
 interface Props {
 	note: CollectionEntry<'notes'>;
@@ -19,16 +20,16 @@ const { note } = Astro.props;
 const { Content } = await render(note);
 const seoTitle = note.data.seo?.title ?? note.data.title;
 const seoDescription = note.data.seo?.description ?? note.data.description;
-const formatDate = (date: Date) =>
-	new Intl.DateTimeFormat('en', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-		timeZone: 'UTC',
-	}).format(date);
+const readingTime = getReadingTime(note);
 ---
 
-<BaseLayout title={seoTitle} description={seoDescription}>
+<BaseLayout
+	title={seoTitle}
+	description={seoDescription}
+	ogType="article"
+	publishedTime={note.data.publishDate}
+	modifiedTime={note.data.updatedDate}
+>
 	<article class="note-detail content-section">
 		<div class="page-container">
 			<nav class="note-back-link" aria-label="Note navigation">
@@ -41,15 +42,17 @@ const formatDate = (date: Date) =>
 				<p class="note-detail-description">{note.data.description}</p>
 				<div class="note-detail-metadata">
 					<p class="note-detail-dates">
-						Published <time datetime={note.data.publishDate.toISOString()}>{formatDate(note.data.publishDate)}</time>
+						Published <time datetime={note.data.publishDate.toISOString()}>{formatFullDate(note.data.publishDate)}</time>
 						{
 							note.data.updatedDate && (
 								<>
 									<span aria-hidden="true"> · </span>
-									Updated <time datetime={note.data.updatedDate.toISOString()}>{formatDate(note.data.updatedDate)}</time>
+									Updated <time datetime={note.data.updatedDate.toISOString()}>{formatFullDate(note.data.updatedDate)}</time>
 								</>
 							)
 						}
+						<span aria-hidden="true"> · </span>
+						{readingTime}
 					</p>
 					{
 						note.data.tags.length > 0 && (
