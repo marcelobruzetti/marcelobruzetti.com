@@ -32,7 +32,7 @@ const notes = defineCollection({
 
 const projects = defineCollection({
 	loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
-	schema: z.object({
+	schema: ({ image }) => z.object({
 		title: z.string(),
 		description: z.string(),
 		shortDescription: z.string().optional(),
@@ -47,6 +47,7 @@ const projects = defineCollection({
 		repositories: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
 		liveUrl: z.url().optional(),
 		liveUrlLabel: z.string().optional(),
+		gallery: z.array(z.object({ src: image(), alt: z.string() })).default([]),
 		startDate: z.coerce.date().optional(),
 		endDate: z.coerce.date().optional(),
 		order: z.number().int().nonnegative().optional(),

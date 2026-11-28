@@ -1,5 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ProjectGallery from '../../components/presentation/ProjectGallery.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { projectStatusLabels } from '../../utils/project-status';
 
@@ -76,6 +77,8 @@ const { Content } = await render(project);
 					)
 				}
 			</header>
+
+			<ProjectGallery title={project.data.title} images={project.data.gallery} />
 
 			<div class="long-form-content">
 				<Content />

@@ -1,0 +1,115 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage, Image } from 'astro:assets';
+
+interface Props {
+	title: string;
+	images: { src: ImageMetadata; alt: string }[];
+}
+
+const { title, images } = Astro.props;
+
+const slides = await Promise.all(
+	images.map(async ({ src, alt }) => {
+		const full = await getImage({ src, width: Math.min(src.width, 1600), format: 'webp' });
+		return { src, alt, fullSrc: full.src };
+	}),
+);
+
+const thumbSizes = `(max-width: 48rem) ${Math.ceil(100 / slides.length)}vw, 12rem`;
+---
+
+{
+	slides.length > 0 && (
+		<div
+			class="project-gallery"
+			style={`--gallery-count: ${slides.length}`}
+			data-gallery
+		>
+			<ul class="project-gallery-grid" aria-label={`${title} screenshots`}>
+				{slides.map(({ src, alt, fullSrc }, index) => (
+					<li>
+						<a
+							class="project-gallery-thumb"
+							href={fullSrc}
+							data-gallery-item={index}
+							data-full={fullSrc}
+							data-alt={alt}
+							aria-label={`Open screenshot ${index + 1} of ${slides.length}: ${alt}`}
+						>
+							<Image src={src} alt={alt} widths={[240, 480, 720]} sizes={thumbSizes} />
+						</a>
+					</li>
+				))}
+			</ul>
+
+			<dialog class="project-lightbox" aria-label={`${title} screenshots`}>
+				<figure>
+					<img class="project-lightbox-image" src="" alt="" />
+					<figcaption>
+						<span class="project-lightbox-caption" />
+						<span class="project-lightbox-count metadata" />
+					</figcaption>
+				</figure>
+				<button class="project-lightbox-button project-lightbox-close" type="button" data-action="close" aria-label="Close">
+					<span aria-hidden="true">×</span>
+				</button>
+				{slides.length > 1 && (
+					<>
+						<button class="project-lightbox-button project-lightbox-prev" type="button" data-action="prev" aria-label="Previous screenshot">
+							<span aria-hidden="true">←</span>
+						</button>
+						<button class="project-lightbox-button project-lightbox-next" type="button" data-action="next" aria-label="Next screenshot">
+							<span aria-hidden="true">→</span>
+						</button>
+					</>
+				)}
+			</dialog>
+		</div>
+	)
+}
+
+<script>
+	for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+		const items = [...gallery.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]')];
+		const dialog = gallery.querySelector<HTMLDialogElement>('.project-lightbox');
+		const image = gallery.querySelector<HTMLImageElement>('.project-lightbox-image');
+		const caption = gallery.querySelector<HTMLElement>('.project-lightbox-caption');
+		const count = gallery.querySelector<HTMLElement>('.project-lightbox-count');
+		if (!dialog || !image || !caption || !count || items.length === 0) continue;
+
+		let current = 0;
+
+		const show = (index: number) => {
+			current = (index + items.length) % items.length;
+			const item = items[current];
+			image.src = item.dataset.full ?? item.href;
+			image.alt = item.dataset.alt ?? '';
+			caption.textContent = item.dataset.alt ?? '';
+			count.textContent = `${current + 1} / ${items.length}`;
+		};
+
+		items.forEach((item, index) => {
+			item.addEventListener('click', (event) => {
+				event.preventDefault();
+				show(index);
+				dialog.showModal();
+			});
+		});
+
+		dialog.addEventListener('click', (event) => {
+			const target = event.target as HTMLElement;
+			const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
+			if (action === 'close' || target === dialog) dialog.close();
+			else if (action === 'prev') show(current - 1);
+			else if (action === 'next') show(current + 1);
+		});
+
+		dialog.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowLeft') show(current - 1);
+			else if (event.key === 'ArrowRight') show(current + 1);
+		});
+
+		dialog.addEventListener('close', () => items[current]?.focus());
+	}
+</script>

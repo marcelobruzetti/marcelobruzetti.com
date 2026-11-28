@@ -1,13 +1,14 @@
 ---
 title: Go Heroes
 slug: go-heroes
-description: A tiny online turn-based battle game, built with a Unity client and a Go game server to explore concurrency and multiplayer architecture.
+description: A tiny online turn-based battle game, built with a Unity (C#) client and a Go game server to explore concurrency and multiplayer architecture.
 kind: experiment
 category: Game · Turn-based PvP
 status: completed
 hasDetailPage: true
 technologies:
   - Unity
+  - C#
   - Go
   - TCP networking
 repositories:
@@ -17,6 +18,17 @@ repositories:
     url: https://github.com/marcelobruzetti/go-heroes-server
 liveUrl: https://goheroes.stacktone.com
 liveUrlLabel: Play in browser
+gallery:
+  - src: ../../assets/projects/go-heroes/01.png
+    alt: "Go Heroes title screen with pixel-art heroes on both sides"
+  - src: ../../assets/projects/go-heroes/02.png
+    alt: "A knight attacks: the enemy loses 10 HP"
+  - src: ../../assets/projects/go-heroes/03.png
+    alt: "The player's defense blocks the enemy's attack"
+  - src: ../../assets/projects/go-heroes/04.png
+    alt: "The enemy heals 15 HP on its turn"
+  - src: ../../assets/projects/go-heroes/05.png
+    alt: "Victory screen with the option to play again"
 startDate: 2026-11-01
 order: 1
 ---
@@ -33,7 +45,7 @@ It runs in the browser (HTML5), so you can [play it here](https://goheroes.stack
 
 The game is split into two parts:
 
-- **Unity client** ([repository](https://github.com/marcelobruzetti/go-heroes)). Handles rendering, input and animation. It sends the player's chosen action to the server and shows the results it gets back.
+- **Unity client, written in C#** ([repository](https://github.com/marcelobruzetti/go-heroes)). Handles rendering, input and animation. It sends the player's chosen action to the server and shows the results it gets back.
 - **Go game server** ([repository](https://github.com/marcelobruzetti/go-heroes-server)). Owns the game state. It handles matchmaking, turn order and combat over TCP, so the client never decides the outcome of a turn.
 
 Keeping the server in charge of the rules means both players always see the same match.

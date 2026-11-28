@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import { getProjectStatusLabel } from '../../utils/project-status';
 
 interface Props {
@@ -8,9 +9,10 @@ interface Props {
 }
 
 const { number, project } = Astro.props;
-const { title, category, status, description, technologies, featured, hasDetailPage, repositoryUrl, liveUrl, liveUrlLabel } =
+const { title, category, status, description, technologies, featured, hasDetailPage, repositoryUrl, liveUrl, liveUrlLabel, gallery } =
 	project.data;
 const href = hasDetailPage ? `/projects/${project.id}` : undefined;
+const preview = gallery[0];
 const projectMetadata = [category, getProjectStatusLabel(status)].filter(Boolean);
 const externalLinks = href
 	? []
@@ -28,6 +30,18 @@ const externalLinks = href
 		</h3>
 		{projectMetadata.length > 0 && <p class="project-type">{projectMetadata.join(' · ')}</p>}
 		<p class="row-description">{description}</p>
+		{
+			preview &&
+				(href ? (
+					<a class="project-preview" href={href} tabindex="-1" aria-hidden="true">
+						<Image src={preview.src} alt="" widths={[240, 480]} sizes="12rem" />
+					</a>
+				) : (
+					<div class="project-preview">
+						<Image src={preview.src} alt={preview.alt} widths={[240, 480]} sizes="12rem" />
+					</div>
+				))
+		}
 	</div>
 	<div class="project-details">
 		{technologies.length > 0 && <p class="metadata">{technologies.join(' · ')}</p>}
