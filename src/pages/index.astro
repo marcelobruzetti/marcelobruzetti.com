@@ -135,6 +135,17 @@ const sectionIndex = (section: string) => padIndex(homepageSections.indexOf(sect
 									Repository <span aria-hidden="true">↗</span>
 								</a>
 							)}
+							{!experiment.data.hasDetailPage && experiment.data.liveUrl && (
+								<a
+									class="project-link"
+									href={experiment.data.liveUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={`${experiment.data.liveUrlLabel ?? 'Visit project'}: ${experiment.data.title} (opens in a new tab)`}
+								>
+									{experiment.data.liveUrlLabel ?? 'Visit project'} <span aria-hidden="true">↗</span>
+								</a>
+							)}
 						</article>
 					))
 				}

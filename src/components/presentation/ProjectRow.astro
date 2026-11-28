@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { number, project } = Astro.props;
-const { title, category, status, description, technologies, featured, hasDetailPage, repositoryUrl, liveUrl } =
+const { title, category, status, description, technologies, featured, hasDetailPage, repositoryUrl, liveUrl, liveUrlLabel } =
 	project.data;
 const href = hasDetailPage ? `/projects/${project.id}` : undefined;
 const projectMetadata = [category, getProjectStatusLabel(status)].filter(Boolean);
@@ -16,7 +16,7 @@ const externalLinks = href
 	? []
 	: [
 			repositoryUrl && { label: 'Repository', url: repositoryUrl },
-			liveUrl && { label: 'Visit project', url: liveUrl },
+			liveUrl && { label: liveUrlLabel ?? 'Visit project', url: liveUrl },
 		].filter((link): link is { label: string; url: string } => Boolean(link));
 ---
 
